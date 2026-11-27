@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل من تيك توك بدون علامة مائية</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            padding: 20px; color: #fff;
+        }
+        .container {
+            width: 100%; max-width: 560px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(14px);
+            border-radius: 22px;
+            padding: 32px 26px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+            text-align: center;
+        }
+        .logo { font-size: 52px; margin-bottom: 8px; }
+        h1 { font-size: 22px; margin-bottom: 6px; }
+        h1 span { color: #25f4ee; }
+        p.sub { color: #b9b9d0; font-size: 14px; margin-bottom: 24px; }
+
+        .input-box { display: flex; gap: 10px; flex-wrap: wrap; }
+        input[type="url"] {
+            flex: 1; min-width: 200px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .2);
+            background: rgba(0, 0, 0, .35);
+            color: #fff; font-size: 15px; outline: none;
+            direction: ltr; text-align: left;
+            transition: .2s;
+        }
+        input[type="url"]:focus { border-color: #25f4ee; box-shadow: 0 0 0 3px rgba(37, 244, 238, .15); }
+        input::placeholder { color: #777; }
+
+        button {
+            cursor: pointer; border: none; border-radius: 12px;
+            padding: 14px 22px; font-size: 15px; font-weight: 600;
+            background: linear-gradient(90deg, #25f4ee, #fe2c55);
+            color: #fff; transition: .2s; white-space: nowrap;
+        }
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+        .loader {
+            display: none; margin: 26px auto 0;
+            width: 42px; height: 42px;
+            border: 4px solid rgba(255, 255, 255, .15);
+            border-top-color: #25f4ee;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .result {
+            display: none; margin-top: 26px;
+            background: rgba(0, 0, 0, .3);
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 16px; padding: 18px;
+            text-align: right;
+        }
+        .result .thumb { width: 100%; border-radius: 12px; margin-bottom: 14px; display: block; }
+        .result .title { font-size: 14px; color: #ddd; margin-bottom: 14px; line-height: 1.6; }
+        .dl-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .dl-group a {
+            flex: 1; min-width: 140px; text-align: center;
+            text-decoration: none; color: #fff;
+            padding: 13px; border-radius: 12px; font-weight: 600; font-size: 14px;
+            transition: .2s;
+        }
+        .dl-group a:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-video { background: #fe2c55; }
+        .btn-audio { background: #25a3f4; }
+
+        .error { color: #ff6b81; font-size: 14px; margin-top: 16px; display: none; }
+        .foot { margin-top: 22px; font-size: 12px; color: #888; line-height: 1.8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">🎵</div>
+    <h1>تحميل من <span>تيك توك</span></h1>
+    <p class="sub">فيديو أو صوت — بدون علامة مائية</p>
+
+    <div class="input-box">
+        <input id="url" type="url" placeholder="https://www.tiktok.com/@user/video/..." />
+        <button id="goBtn" onclick="getVideo()">تحميل</button>
+    </div>
+
+    <div class="loader" id="loader"></div>
+    <div class="error" id="error"></div>
+
+    <div class="result" id="result">
+        <img id="thumb" class="thumb" alt="" />
+        <div class="title" id="title"></div>
+        <div class="dl-group">
+            <a id="videoLink" class="btn-video" target="_blank" rel="noopener">⬇ تحميل الفيديو</a>
+            <a id="audioLink" class="btn-audio" target="_blank" rel="noopener">🎧 تحميل الصوت</a>
+        </div>
+    </div>
+
+    <div class="foot">للاستخدام الشخصي فقط — احترم حقوق أصحاب المحتوى.</div>
+</div>
+
+<script>
+    // ✅ هذا هو الـ API المجاني الذي لا يحتاج إلى مفتاح
+    const API_BASE_URL = "https://tikxedd.vercel.app";
+
+    const urlInput = document.getElementById("url");
+    const goBtn = document.getElementById("goBtn");
+    const loader = document.getElementById("loader");
+    const errorBox = document.getElementById("error");
+    const resultDiv = document.getElementById("result");
+
+    function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+    }
+
+    function isValidTikTok(u) {
+        return /^https?:\/\/(www\.|m\.)?tiktok\.com\/.+/.test(u) || /vt\.tiktok\.com|vm\.tiktok\.com/.test(u);
+    }
+
+    async function getVideo() {
+        const url = urlInput.value.trim();
+        errorBox.style.display = "none";
+        resultDiv.style.display = "none";
+
+        if (!url) return showError("الرجاء لصق رابط الفيديو أولاً.");
+        if (!isValidTikTok(url)) return showError("الرابط غير صالح. تأكد أنه رابط تيك توك.");
+
+        loader.style.display = "block";
+        goBtn.disabled = true;
+
+        try {
+            // استدعاء الـ API
+            const response = await fetch(`${API_BASE_URL}/api/resolve?url=${encodeURIComponent(url)}`);
+            if (!response.ok) throw new Error("فشل الاتصال بالخادم");
+
+            const data = await response.json();
+            
+            // التحقق من وجود بيانات التحميل
+            if (!data.download || !data.download.noWatermark) {
+                throw new Error("لم يتم العثور على رابط تحميل بدون علامة مائية.");
+            }
+
+            // عرض البيانات في الواجهة
+            document.getElementById("thumb").src = data.cover || "";
+            document.getElementById("thumb").style.display = data.cover ? "block" : "none";
+            document.getElementById("title").textContent = data.description || data.title || "فيديو تيك توك";
+
+            const videoLink = document.getElementById("videoLink");
+            const audioLink = document.getElementById("audioLink");
+
+            // رابط الفيديو (بدون علامة مائية)
+            videoLink.href = data.download.noWatermark;
+            videoLink.style.display = "block";
+
+            // رابط الصوت (إذا كان متوفراً في استجابة الـ API)
+            // ملاحظة: بعض الـ APIs ترجع رابط الصوت ضمن حقل music
+            if (data.music && data.music.playUrl) {
+                audioLink.href = data.music.playUrl;
+                audioLink.style.display = "block";
+            } else {
+                audioLink.style.display = "none";
+            }
+
+            resultDiv.style.display = "block";
+
+        } catch (err) {
+            showError("حدث خطأ: " + err.message + " — قد يكون الرابط خاصاً أو الـ API مشغولاً، حاول مرة أخرى.");
+        } finally {
+            loader.style.display = "none";
+            goBtn.disabled = false;
+        }
+    }
+
+    urlInput.addEventListener("keypress", e => { if (e.key === "Enter") getVideo(); });
+</script>
+</body>
+</html>
