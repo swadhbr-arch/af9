@@ -2,189 +2,834 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تحميل من تيك توك بدون علامة مائية</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AEGIS // 0x99 — غرفة عمليات الأمن السيبراني</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        :root {
+            --bg: #03070c;
+            --surface: #070e18;
+            --surface-2: #0c1626;
+            --cyan: #00f5d4;
+            --green: #10b981;
+            --red: #ff2a5f;
+            --amber: #ffb703;
+            --purple: #9b5de5;
+            --text: #e6f1ff;
+            --muted: #7c93b0;
+            --border: rgba(0, 245, 212, 0.16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
         body {
-            min-height: 100vh;
-            display: flex; align-items: center; justify-content: center;
-            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-            padding: 20px; color: #fff;
+            background: radial-gradient(circle at 50% 0%, #0a192f 0%, var(--bg) 72%);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            position: relative;
         }
-        .container {
-            width: 100%; max-width: 560px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(14px);
-            border-radius: 22px;
-            padding: 32px 26px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
-            text-align: center;
-        }
-        .logo { font-size: 52px; margin-bottom: 8px; }
-        h1 { font-size: 22px; margin-bottom: 6px; }
-        h1 span { color: #25f4ee; }
-        p.sub { color: #b9b9d0; font-size: 14px; margin-bottom: 24px; }
 
-        .input-box { display: flex; gap: 10px; flex-wrap: wrap; }
-        input[type="url"] {
-            flex: 1; min-width: 200px;
-            padding: 14px 16px;
+        /* شبكة خلفية تكتيكية ومسح خفيف */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 245, 212, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 212, 0.035) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+
+        .shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* الهيدر */
+        .topbar {
+            background: rgba(7, 14, 24, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 42px;
+            height: 42px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, .2);
-            background: rgba(0, 0, 0, .35);
-            color: #fff; font-size: 15px; outline: none;
-            direction: ltr; text-align: left;
-            transition: .2s;
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.2), rgba(155, 93, 229, 0.2));
+            border: 1px solid var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyan);
+            font-size: 1.2rem;
+            box-shadow: 0 0 18px rgba(0, 245, 212, 0.25);
         }
-        input[type="url"]:focus { border-color: #25f4ee; box-shadow: 0 0 0 3px rgba(37, 244, 238, .15); }
-        input::placeholder { color: #777; }
 
-        button {
-            cursor: pointer; border: none; border-radius: 12px;
-            padding: 14px 22px; font-size: 15px; font-weight: 600;
-            background: linear-gradient(90deg, #25f4ee, #fe2c55);
-            color: #fff; transition: .2s; white-space: nowrap;
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
         }
-        button:hover { transform: translateY(-2px); filter: brightness(1.1); }
-        button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+        .brand h1 span { color: var(--cyan); }
+        .brand p { font-size: 0.76rem; color: var(--muted); }
 
-        .loader {
-            display: none; margin: 26px auto 0;
-            width: 42px; height: 42px;
-            border: 4px solid rgba(255, 255, 255, .15);
-            border-top-color: #25f4ee;
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--green);
+        }
+        .status-pill.alert {
+            background: rgba(255, 42, 95, 0.15);
+            border-color: rgba(255, 42, 95, 0.45);
+            color: #ff6b8b;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            animation: spin .8s linear infinite;
+            background: currentColor;
+            animation: pulse 1.2s infinite;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
 
-        .result {
-            display: none; margin-top: 26px;
-            background: rgba(0, 0, 0, .3);
-            border: 1px solid rgba(255, 255, 255, .12);
-            border-radius: 16px; padding: 18px;
-            text-align: right;
+        .btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.15s;
         }
-        .result .thumb { width: 100%; border-radius: 12px; margin-bottom: 14px; display: block; }
-        .result .title { font-size: 14px; color: #ddd; margin-bottom: 14px; line-height: 1.6; }
-        .dl-group { display: flex; gap: 10px; flex-wrap: wrap; }
-        .dl-group a {
-            flex: 1; min-width: 140px; text-align: center;
-            text-decoration: none; color: #fff;
-            padding: 13px; border-radius: 12px; font-weight: 600; font-size: 14px;
-            transition: .2s;
-        }
-        .dl-group a:hover { transform: translateY(-2px); filter: brightness(1.1); }
-        .btn-video { background: #fe2c55; }
-        .btn-audio { background: #25a3f4; }
+        .btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+        .btn-cyan { background: var(--cyan); color: #031015; border-color: var(--cyan); }
+        .btn-danger { background: rgba(255, 42, 95, 0.16); color: #ff7597; border-color: rgba(255, 42, 95, 0.4); }
 
-        .error { color: #ff6b81; font-size: 14px; margin-top: 16px; display: none; }
-        .foot { margin-top: 22px; font-size: 12px; color: #888; line-height: 1.8; }
+        /* بطاقات المؤشرات */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .kpi-card {
+            background: rgba(7, 14, 24, 0.88);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .kpi-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+        .kpi-val { font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+        .kpi-sub { font-size: 0.72rem; color: var(--cyan); font-weight: 700; }
+
+        /* شبكة غرفة العمليات الرئيسية */
+        .ops-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 900px) { .ops-grid { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: rgba(7, 14, 24, 0.9);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 8px;
+        }
+        .panel-title {
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .radar-box {
+            background: #03070d;
+            border: 1px solid rgba(0, 245, 212, 0.2);
+            border-radius: 12px;
+            height: 260px;
+            position: relative;
+            overflow: hidden;
+        }
+        canvas { width: 100%; height: 100%; display: block; }
+
+        .nodes-strip {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .node-chip {
+            background: var(--surface-2);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+        }
+        .tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+        .tag.ok { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+        .tag.warn { background: rgba(255, 183, 3, 0.16); color: var(--amber); }
+        .tag.crit { background: rgba(255, 42, 95, 0.2); color: #ff6b8b; }
+        .tag.iso { background: rgba(155, 93, 229, 0.2); color: #d8b4fe; }
+
+        /* الطرفية التفاعلية */
+        .terminal-screen {
+            background: #020509;
+            border: 1px solid rgba(0, 245, 212, 0.22);
+            border-radius: 12px;
+            height: 245px;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            direction: ltr;
+            text-align: left;
+            user-select: text;
+        }
+        .t-line { line-height: 1.4; word-break: break-word; }
+        .t-cmd { color: var(--cyan); font-weight: 700; }
+        .t-ok { color: var(--green); }
+        .t-warn { color: var(--amber); }
+        .t-err { color: #ff6b8b; }
+        .t-info { color: #94a3b8; }
+
+        .cmd-quick-bar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .cmd-chip {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--cyan);
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+        .cmd-chip:hover { background: rgba(0, 245, 212, 0.12); }
+
+        .cmd-form {
+            display: flex;
+            gap: 8px;
+            background: #020509;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 6px 10px;
+            align-items: center;
+        }
+        .cmd-form input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            outline: none;
+            direction: ltr;
+            user-select: text;
+        }
+
+        /* القسم السفلي: الثغرات + مختبر التشفير وكلمات السر */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 12px;
+        }
+        @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+        .filter-group { display: flex; gap: 5px; }
+        .filter-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .filter-btn.active { background: rgba(0, 245, 212, 0.16); color: var(--cyan); border-color: var(--cyan); }
+
+        .vuln-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .vuln-item {
+            background: var(--surface-2);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .lab-input {
+            width: 100%;
+            background: #020509;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            outline: none;
+            user-select: text;
+        }
+        .lab-input:focus { border-color: var(--cyan); }
+
+        .meter-track {
+            height: 7px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .meter-fill {
+            height: 100%;
+            width: 20%;
+            background: var(--red);
+            transition: width 0.25s, background 0.25s;
+        }
+
+        .hash-box {
+            background: #020509;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--cyan);
+            word-break: break-all;
+            user-select: text;
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="logo">🎵</div>
-    <h1>تحميل من <span>تيك توك</span></h1>
-    <p class="sub">فيديو أو صوت — بدون علامة مائية</p>
-
-    <div class="input-box">
-        <input id="url" type="url" placeholder="https://www.tiktok.com/@user/video/..." />
-        <button id="goBtn" onclick="getVideo()">تحميل</button>
-    </div>
-
-    <div class="loader" id="loader"></div>
-    <div class="error" id="error"></div>
-
-    <div class="result" id="result">
-        <img id="thumb" class="thumb" alt="" />
-        <div class="title" id="title"></div>
-        <div class="dl-group">
-            <a id="videoLink" class="btn-video" target="_blank" rel="noopener">⬇ تحميل الفيديو</a>
-            <a id="audioLink" class="btn-audio" target="_blank" rel="noopener">🎧 تحميل الصوت</a>
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-badge"><i class="fas fa-shield-halved"></i></div>
+            <div>
+                <h1>AEGIS // <span>0x99</span> CYBER OPS</h1>
+                <p>منصة محاكاة العمليات السيبرانية، كشف التهديدات، وتحليل الثغرات</p>
+            </div>
         </div>
-    </div>
 
-    <div class="foot">للاستخدام الشخصي فقط — احترم حقوق أصحاب المحتوى.</div>
+        <div class="top-controls">
+            <div class="status-pill" id="threatPill">
+                <span class="pulse-dot"></span>
+                <span id="threatPillText">المحيط آمن • DEFCON 4</span>
+            </div>
+            <button class="btn btn-cyan" id="runScanBtn"><i class="fas fa-radar"></i> مسح الشبكة</button>
+            <button class="btn btn-danger" id="simIntrusionBtn"><i class="fas fa-bolt"></i> محاكاة اختراق</button>
+        </div>
+    </header>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-lbl">مؤشر الحصانة الدفاعية</span>
+            <span class="kpi-val" id="kpiHealth" style="color:var(--green);">94%</span>
+            <span class="kpi-sub" id="kpiHealthSub">الجدار الناري نشط</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-lbl">التهديدات المحجوبة اليوم</span>
+            <span class="kpi-val mono" id="kpiBlocked" style="color:var(--cyan);">1,428</span>
+            <span class="kpi-sub">IPS / WAF محدث</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-lbl">الثغرات النشطة</span>
+            <span class="kpi-val mono" id="kpiVulns" style="color:var(--amber);">3</span>
+            <span class="kpi-sub">تتطلب مراجعة أو ترقيع</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-lbl">العقد المعزولة</span>
+            <span class="kpi-val mono" id="kpiIsolated" style="color:#d8b4fe;">0</span>
+            <span class="kpi-sub">عزل شبكي فوري</span>
+        </div>
+    </section>
+
+    <section class="ops-grid">
+        <!-- رادار الشبكة والعقد -->
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title"><i class="fas fa-satellite-dish"></i> رادار العقد والاتصالات الحية</div>
+                <span class="mono" style="font-size:0.72rem; color:var(--muted);" id="radarCoords">SECTOR: 10.42.0.0/24</span>
+            </div>
+            <div class="radar-box">
+                <canvas id="radarCanvas"></canvas>
+            </div>
+            <div class="nodes-strip" id="nodesStrip"></div>
+        </div>
+
+        <!-- الطرفية التفاعلية -->
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title"><i class="fas fa-terminal"></i> طرفية الأوامر التفاعلية (CLI)</div>
+                <button class="btn" id="clearTermBtn" style="padding:3px 9px; font-size:0.72rem;">مسح</button>
+            </div>
+
+            <div class="cmd-quick-bar">
+                <button class="cmd-chip" data-cmd="help">help</button>
+                <button class="cmd-chip" data-cmd="status">status</button>
+                <button class="cmd-chip" data-cmd="scan">scan</button>
+                <button class="cmd-chip" data-cmd="ports">ports</button>
+                <button class="cmd-chip" data-cmd="isolate node-03">isolate node-03</button>
+            </div>
+
+            <div class="terminal-screen" id="terminalScreen"></div>
+
+            <form class="cmd-form" id="cmdForm">
+                <span class="mono" style="color:var(--cyan); font-weight:800;">root@aegis:~#</span>
+                <input type="text" id="cmdInput" placeholder="اكتب أمراً مثل: help, scan, ports, isolate node-02..." autocomplete="off">
+                <button type="submit" class="btn btn-cyan" style="padding:5px 11px; font-size:0.76rem;">تنفيذ</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="bottom-grid">
+        <!-- سجل الثغرات والتنبيهات -->
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title"><i class="fas fa-bug"></i> راصد الثغرات والتنبيهات</div>
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="crit">حرج</button>
+                    <button class="filter-btn" data-filter="warn">متوسط</button>
+                </div>
+            </div>
+            <div class="vuln-list" id="vulnList"></div>
+        </div>
+
+        <!-- مختبر كلمات السر والتشفير SHA-256 -->
+        <div class="panel">
+            <div class="panel-head">
+                <div class="panel-title"><i class="fas fa-lock"></i> مختبر كلمات السر و SHA-256</div>
+                <span class="mono" style="font-size:0.7rem; color:var(--green);" id="pwdStrengthLabel">ضعيفة</span>
+            </div>
+            <div>
+                <input type="text" class="lab-input" id="pwdLabInput" placeholder="أدخل كلمة سر لاختبار قوتها وتشفيرها..." value="Aegis@2026#Sec">
+                <div class="meter-track">
+                    <div class="meter-fill" id="pwdMeterFill"></div>
+                </div>
+                <div style="font-size:0.75rem; color:var(--muted); margin-top:6px;" id="pwdCrackTime">
+                    زمن التخمين التقديري: جاري الحساب...
+                </div>
+            </div>
+            <div>
+                <div style="font-size:0.74rem; color:var(--muted); margin-bottom:4px; font-weight:700;">بصمة SHA-256 (توليد محلي فوري):</div>
+                <div class="hash-box" id="sha256Output">...</div>
+            </div>
+        </div>
+    </section>
 </div>
 
 <script>
-    // ✅ هذا هو الـ API المجاني الذي لا يحتاج إلى مفتاح
-    const API_BASE_URL = "https://tikxedd.vercel.app";
+    const nodesData = [
+        { id: 'node-01', name: 'Core Firewall', ip: '10.42.0.1', status: 'ok', label: 'آمن' },
+        { id: 'node-02', name: 'Auth Gateway', ip: '10.42.0.14', status: 'ok', label: 'آمن' },
+        { id: 'node-03', name: 'DB Replica', ip: '10.42.0.28', status: 'warn', label: 'فحص' },
+        { id: 'node-04', name: 'Edge Relay', ip: '10.42.0.89', status: 'ok', label: 'آمن' }
+    ];
 
-    const urlInput = document.getElementById("url");
-    const goBtn = document.getElementById("goBtn");
-    const loader = document.getElementById("loader");
-    const errorBox = document.getElementById("error");
-    const resultDiv = document.getElementById("result");
+    let vulnsData = [
+        { id: 'CVE-2026-1041', title: 'محاولة مسح منافذ متكررة على بوابة SSH', sev: 'crit', target: '10.42.0.14:22', patched: false },
+        { id: 'CVE-2026-2209', title: 'انتهاء صلاحية شهادة TLS فرعية على عقدة النسخ', sev: 'warn', target: '10.42.0.28:443', patched: false },
+        { id: 'CVE-2026-3890', title: 'طلب استعلام غير معتاد بمعدل مرتفع (Rate Spike)', sev: 'warn', target: '10.42.0.89:8443', patched: false }
+    ];
 
-    function showError(msg) {
-        errorBox.textContent = msg;
-        errorBox.style.display = "block";
+    let blockedCount = 1428;
+    let currentFilter = 'all';
+
+    const termEl = document.getElementById('terminalScreen');
+    function logTerm(text, cls = 't-info') {
+        const div = document.createElement('div');
+        div.className = `t-line ${cls}`;
+        const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        div.textContent = `[${ts}] ${text}`;
+        termEl.appendChild(div);
+        termEl.scrollTop = termEl.scrollHeight;
     }
 
-    function isValidTikTok(u) {
-        return /^https?:\/\/(www\.|m\.)?tiktok\.com\/.+/.test(u) || /vt\.tiktok\.com|vm\.tiktok\.com/.test(u);
-    }
+    function recalcMetrics() {
+        const activeVulns = vulnsData.filter(v => !v.patched).length;
+        const critVulns = vulnsData.filter(v => !v.patched && v.sev === 'crit').length;
+        const isoNodes = nodesData.filter(n => n.status === 'iso').length;
 
-    async function getVideo() {
-        const url = urlInput.value.trim();
-        errorBox.style.display = "none";
-        resultDiv.style.display = "none";
+        const health = Math.max(35, Math.min(99, 98 - activeVulns * 6 - critVulns * 8 + isoNodes * 2));
+        document.getElementById('kpiHealth').textContent = `${health}%`;
+        document.getElementById('kpiHealth').style.color = health >= 80 ? 'var(--green)' : (health >= 60 ? 'var(--amber)' : 'var(--red)');
+        document.getElementById('kpiBlocked').textContent = blockedCount.toLocaleString('en-US');
+        document.getElementById('kpiVulns').textContent = String(activeVulns);
+        document.getElementById('kpiIsolated').textContent = String(isoNodes);
 
-        if (!url) return showError("الرجاء لصق رابط الفيديو أولاً.");
-        if (!isValidTikTok(url)) return showError("الرابط غير صالح. تأكد أنه رابط تيك توك.");
-
-        loader.style.display = "block";
-        goBtn.disabled = true;
-
-        try {
-            // استدعاء الـ API
-            const response = await fetch(`${API_BASE_URL}/api/resolve?url=${encodeURIComponent(url)}`);
-            if (!response.ok) throw new Error("فشل الاتصال بالخادم");
-
-            const data = await response.json();
-            
-            // التحقق من وجود بيانات التحميل
-            if (!data.download || !data.download.noWatermark) {
-                throw new Error("لم يتم العثور على رابط تحميل بدون علامة مائية.");
-            }
-
-            // عرض البيانات في الواجهة
-            document.getElementById("thumb").src = data.cover || "";
-            document.getElementById("thumb").style.display = data.cover ? "block" : "none";
-            document.getElementById("title").textContent = data.description || data.title || "فيديو تيك توك";
-
-            const videoLink = document.getElementById("videoLink");
-            const audioLink = document.getElementById("audioLink");
-
-            // رابط الفيديو (بدون علامة مائية)
-            videoLink.href = data.download.noWatermark;
-            videoLink.style.display = "block";
-
-            // رابط الصوت (إذا كان متوفراً في استجابة الـ API)
-            // ملاحظة: بعض الـ APIs ترجع رابط الصوت ضمن حقل music
-            if (data.music && data.music.playUrl) {
-                audioLink.href = data.music.playUrl;
-                audioLink.style.display = "block";
-            } else {
-                audioLink.style.display = "none";
-            }
-
-            resultDiv.style.display = "block";
-
-        } catch (err) {
-            showError("حدث خطأ: " + err.message + " — قد يكون الرابط خاصاً أو الـ API مشغولاً، حاول مرة أخرى.");
-        } finally {
-            loader.style.display = "none";
-            goBtn.disabled = false;
+        const pill = document.getElementById('threatPill');
+        const pillTxt = document.getElementById('threatPillText');
+        if (critVulns > 0) {
+            pill.classList.add('alert');
+            pillTxt.textContent = 'تنبيه حرج • DEFCON 2';
+        } else if (activeVulns > 0) {
+            pill.classList.remove('alert');
+            pillTxt.textContent = 'مراقبة نشطة • DEFCON 3';
+        } else {
+            pill.classList.remove('alert');
+            pillTxt.textContent = 'المحيط مؤمّن • DEFCON 4';
         }
     }
 
-    urlInput.addEventListener("keypress", e => { if (e.key === "Enter") getVideo(); });
+    function renderNodes() {
+        const strip = document.getElementById('nodesStrip');
+        const mapBadge = {
+            ok: ['ok', 'مؤمّن'],
+            warn: ['warn', 'تنبيه'],
+            crit: ['crit', 'اختراق محتمل'],
+            iso: ['iso', 'معزول']
+        };
+        strip.innerHTML = nodesData.map(n => {
+            const [cls, txt] = mapBadge[n.status] || ['ok', 'مؤمّن'];
+            return `
+                <div class="node-chip">
+                    <div>
+                        <strong style="display:block;">${n.id}</strong>
+                        <span class="mono" style="font-size:0.7rem; color:var(--muted);">${n.ip}</span>
+                    </div>
+                    <span class="tag ${cls}">${txt}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderVulns() {
+        const list = document.getElementById('vulnList');
+        const filtered = vulnsData.filter(v => !v.patched && (currentFilter === 'all' || v.sev === currentFilter));
+        if (!filtered.length) {
+            list.innerHTML = `<div class="vuln-item"><span style="color:var(--green); font-weight:800;"><i class="fas fa-check-circle"></i> لا توجد ثغرات مطابقة للتصفية الحالية.</span></div>`;
+            return;
+        }
+        list.innerHTML = filtered.map(v => `
+            <div class="vuln-item">
+                <div>
+                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+                        <span class="tag ${v.sev === 'crit' ? 'crit' : 'warn'}">${v.sev === 'crit' ? 'حرج' : 'متوسط'}</span>
+                        <span class="mono" style="font-size:0.72rem; color:var(--cyan);">${v.id}</span>
+                    </div>
+                    <strong style="display:block;">${v.title}</strong>
+                    <span class="mono" style="font-size:0.7rem; color:var(--muted);">TARGET: ${v.target}</span>
+                </div>
+                <button class="btn btn-cyan" data-patch="${v.id}" style="padding:5px 10px; font-size:0.74rem; flex-shrink:0;">ترقيع</button>
+            </div>
+        `).join('');
+
+        list.querySelectorAll('button[data-patch]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const v = vulnsData.find(item => item.id === btn.dataset.patch);
+                if (!v) return;
+                v.patched = true;
+                blockedCount += 12;
+                logTerm(`PATCH APPLIED -> ${v.id} resolved successfully.`, 't-ok');
+                renderVulns();
+                recalcMetrics();
+            });
+        });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(b => {
+        b.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+            b.classList.add('active');
+            currentFilter = b.dataset.filter;
+            renderVulns();
+        });
+    });
+
+    // تنفيذ أوامر الطرفية
+    function executeCommand(raw) {
+        const cmd = raw.trim();
+        if (!cmd) return;
+        logTerm(`root@aegis:~# ${cmd}`, 't-cmd');
+
+        const parts = cmd.toLowerCase().split(/\s+/);
+        const main = parts[0];
+
+        if (main === 'help') {
+            logTerm('Commands: status | scan | ports | isolate <node-01..04> | clear', 't-info');
+        } else if (main === 'status') {
+            logTerm(`Nodes online: ${nodesData.length} | Active vulns: ${vulnsData.filter(v => !v.patched).length} | Blocked: ${blockedCount}`, 't-ok');
+        } else if (main === 'scan') {
+            blockedCount += 27;
+            logTerm('Scanning subnet 10.42.0.0/24 ... 4 hosts responsive, 27 probes dropped.', 't-ok');
+            recalcMetrics();
+        } else if (main === 'ports') {
+            logTerm('OPEN PORTS: 443/HTTPS (TLS 1.3), 8443/WSS (Shielded) | 22/SSH (Rate-Limited)', 't-info');
+        } else if (main === 'isolate' && parts[1]) {
+            const targetNode = nodesData.find(n => n.id === parts[1]);
+            if (targetNode) {
+                targetNode.status = targetNode.status === 'iso' ? 'ok' : 'iso';
+                logTerm(`Node ${targetNode.id} (${targetNode.ip}) state -> ${targetNode.status.toUpperCase()}`, 't-warn');
+                renderNodes();
+                recalcMetrics();
+            } else {
+                logTerm(`Unknown node '${parts[1]}'. Try node-01..node-04`, 't-err');
+            }
+        } else if (main === 'clear') {
+            termEl.innerHTML = '';
+        } else {
+            logTerm(`Command not found: '${cmd}'. Type 'help' for available commands.`, 't-err');
+        }
+    }
+
+    document.getElementById('cmdForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('cmdInput');
+        executeCommand(inp.value);
+        inp.value = '';
+    });
+    document.getElementById('clearTermBtn').addEventListener('click', () => { termEl.innerHTML = ''; });
+    document.querySelectorAll('.cmd-chip').forEach(ch => {
+        ch.addEventListener('click', () => executeCommand(ch.dataset.cmd));
+    });
+
+    document.getElementById('runScanBtn').addEventListener('click', () => executeCommand('scan'));
+    document.getElementById('simIntrusionBtn').addEventListener('click', () => {
+        const newId = 'CVE-2026-' + Math.floor(4000 + Math.random() * 5000);
+        vulnsData.unshift({
+            id: newId,
+            title: 'محاولة حقن حزم مشبوهة على بوابة التحقق',
+            sev: 'crit',
+            target: '10.42.0.14:443',
+            patched: false
+        });
+        nodesData[1].status = 'crit';
+        blockedCount += 43;
+        logTerm(`ALERT! Intrusion attempt detected -> ${newId} on 10.42.0.14`, 't-err');
+        renderNodes();
+        renderVulns();
+        recalcMetrics();
+    });
+
+    // رادار Canvas متحرك
+    const rCanvas = document.getElementById('radarCanvas');
+    const rCtx = rCanvas.getContext('2d');
+    let sweepAngle = 0;
+
+    function resizeRadar() {
+        const box = rCanvas.parentElement;
+        if (!box) return;
+        if (rCanvas.width !== box.clientWidth || rCanvas.height !== box.clientHeight) {
+            rCanvas.width = box.clientWidth;
+            rCanvas.height = box.clientHeight;
+        }
+    }
+
+    function drawRadar() {
+        resizeRadar();
+        const w = rCanvas.width;
+        const h = rCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.42;
+
+        rCtx.clearRect(0, 0, w, h);
+
+        // دوائر الرادار
+        rCtx.strokeStyle = 'rgba(0, 245, 212, 0.16)';
+        rCtx.lineWidth = 1;
+        [0.33, 0.66, 1].forEach(f => {
+            rCtx.beginPath();
+            rCtx.arc(cx, cy, maxR * f, 0, Math.PI * 2);
+            rCtx.stroke();
+        });
+
+        // محاور التقاطع
+        rCtx.beginPath();
+        rCtx.moveTo(cx - maxR, cy);
+        rCtx.lineTo(cx + maxR, cy);
+        rCtx.moveTo(cx, cy - maxR);
+        rCtx.lineTo(cx, cy + maxR);
+        rCtx.stroke();
+
+        // شعاع المسح الدوار
+        sweepAngle = (sweepAngle + 0.025) % (Math.PI * 2);
+        const grad = rCtx.createConicGradient(sweepAngle - 0.5, cx, cy);
+        grad.addColorStop(0, 'rgba(0, 245, 212, 0)');
+        grad.addColorStop(0.85, 'rgba(0, 245, 212, 0.22)');
+        grad.addColorStop(1, 'rgba(0, 245, 212, 0)');
+        rCtx.fillStyle = grad;
+        rCtx.beginPath();
+        rCtx.moveTo(cx, cy);
+        rCtx.arc(cx, cy, maxR, sweepAngle - 0.6, sweepAngle);
+        rCtx.closePath();
+        rCtx.fill();
+
+        // نقاط العقد
+        const blips = [
+            { dx: -0.45, dy: -0.3, st: nodesData[0].status, lbl: 'N-01' },
+            { dx: 0.52, dy: -0.25, st: nodesData[1].status, lbl: 'N-02' },
+            { dx: -0.35, dy: 0.5, st: nodesData[2].status, lbl: 'N-03' },
+            { dx: 0.44, dy: 0.46, st: nodesData[3].status, lbl: 'N-04' }
+        ];
+        blips.forEach(b => {
+            const px = cx + b.dx * maxR;
+            const py = cy + b.dy * maxR;
+            rCtx.fillStyle = b.st === 'crit' ? '#ff2a5f' : (b.st === 'warn' ? '#ffb703' : (b.st === 'iso' ? '#c084fc' : '#00f5d4'));
+            rCtx.beginPath();
+            rCtx.arc(px, py, 5, 0, Math.PI * 2);
+            rCtx.fill();
+            rCtx.fillStyle = '#cbd5e1';
+            rCtx.font = 'bold 10px JetBrains Mono';
+            rCtx.fillText(b.lbl, px + 8, py + 3);
+        });
+
+        requestAnimationFrame(drawRadar);
+    }
+
+    // مختبر كلمة السر وحساب SHA-256 محلياً
+    async function computeSha256(text) {
+        if (!window.crypto || !window.crypto.subtle) return 'crypto.subtle غير متاح في هذا السياق';
+        const enc = new TextEncoder().encode(text);
+        const buf = await window.crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function updatePasswordLab() {
+        const pwd = document.getElementById('pwdLabInput').value || '';
+        const fill = document.getElementById('pwdMeterFill');
+        const label = document.getElementById('pwdStrengthLabel');
+        const crackEl = document.getElementById('pwdCrackTime');
+
+        let score = 0;
+        if (pwd.length >= 8) score += 25;
+        if (pwd.length >= 12) score += 20;
+        if (/[A-Z]/.test(pwd)) score += 15;
+        if (/[a-z]/.test(pwd)) score += 15;
+        if (/[0-9]/.test(pwd)) score += 15;
+        if (/[^A-Za-z0-9]/.test(pwd)) score += 10;
+
+        fill.style.width = `${Math.max(8, score)}%`;
+        if (score >= 80) {
+            fill.style.background = 'var(--green)';
+            label.textContent = 'قوية جداً';
+            label.style.color = 'var(--green)';
+            crackEl.textContent = 'زمن التخمين التقديري: قرون عديدة (مقاومة للهجمات القاموسية)';
+        } else if (score >= 50) {
+            fill.style.background = 'var(--amber)';
+            label.textContent = 'متوسطة';
+            label.style.color = 'var(--amber)';
+            crackEl.textContent = 'زمن التخمين التقديري: من عدة أيام إلى أشهر';
+        } else {
+            fill.style.background = 'var(--red)';
+            label.textContent = 'ضعيفة';
+            label.style.color = '#ff6b8b';
+            crackEl.textContent = 'زمن التخمين التقديري: ثوانٍ إلى دقائق معدودة';
+        }
+
+        document.getElementById('sha256Output').textContent = await computeSha256(pwd);
+    }
+
+    document.getElementById('pwdLabInput').addEventListener('input', updatePasswordLab);
+
+    // تهيئة أولية
+    logTerm('AEGIS Cyber Defense Core v4.9 initialized.', 't-ok');
+    logTerm('Type "help" or click a quick command chip to interact.', 't-info');
+    renderNodes();
+    renderVulns();
+    recalcMetrics();
+    updatePasswordLab();
+    drawRadar();
 </script>
 </body>
 </html>
